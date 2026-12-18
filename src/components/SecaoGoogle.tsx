@@ -55,9 +55,15 @@ export default function SecaoAvaliacoes() {
           `overflow-hidden` local funciona em todo navegador e não interfere
           no sticky do cabeçalho, que está fora daqui.
         */}
+        {/*
+          O `relative` da lista segura os textos só para leitor de tela (a nota
+          das estrelas), que são `absolute`: sem ele, escapam do recorte,
+          esticam a página e, no celular, jogam o botão do WhatsApp para fora
+          da tela.
+        */}
         <div className="mt-14 max-w-full overflow-hidden">
         <ul
-          className="flex snap-x snap-mandatory items-stretch gap-5 overflow-x-auto pb-6
+          className="relative flex snap-x snap-mandatory items-stretch gap-5 overflow-x-auto pb-6
                      [scrollbar-color:rgb(var(--borda-rgb))_transparent] [scrollbar-width:thin]
                      md:gap-6"
           tabIndex={0}

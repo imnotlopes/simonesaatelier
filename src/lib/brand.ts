@@ -35,12 +35,12 @@ export const brand = {
 export const TITULO_BASE = 'Simone Sá Atelier | Alta-costura sob medida'
 
 /**
- * TODO: trocar pelo domínio real após o deploy.
+ * O endereço do site no ar. Com `www`: sem ele, redireciona para cá.
  * Usado nas URLs canônicas e nas imagens de Open Graph, que precisam ser
  * absolutas — robô de preview não resolve caminho relativo.
  * Sem barra no final.
  */
-export const SITE_URL = 'https://simone-sa-atelier.vercel.app'
+export const SITE_URL = 'https://www.simonesaatelier.com.br'
 
 export const navegacao = [
   { href: '/', rotulo: 'Início' },

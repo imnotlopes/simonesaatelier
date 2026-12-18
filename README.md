@@ -46,7 +46,7 @@ export const brand = {
   email: '',
 }
 
-export const SITE_URL = 'https://simone-sa-atelier.vercel.app' // ← domínio real
+export const SITE_URL = 'https://www.simonesaatelier.com.br' // ← domínio real
 ```
 
 O WhatsApp usa **formato internacional, apenas dígitos**: `55` + DDD + número,
