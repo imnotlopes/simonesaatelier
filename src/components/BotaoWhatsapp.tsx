@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react'
 
-import { linkWhatsApp } from '../lib/brand'
 import { cn } from '../lib/utils'
+import LinkWhatsapp from './LinkWhatsapp'
 import { IconeWhatsapp } from './icones'
 
 interface BotaoWhatsappProps {
   /** Texto já pré-preenchido na conversa. Personalize por peça/contexto. */
   mensagem: string
+  /** A peça de onde a conversa saiu, para o Resultados do painel. */
+  pecaId?: string
   children?: ReactNode
   /**
    * Sem cor de acento, o peso do botão vem do preenchimento:
@@ -20,20 +22,20 @@ interface BotaoWhatsappProps {
 
 /**
  * Único caminho de contato do site. Abre o WhatsApp em nova aba com a
- * mensagem já escrita — a cliente só precisa apertar enviar.
+ * mensagem já escrita: a cliente só precisa apertar enviar.
  */
 export default function BotaoWhatsapp({
   mensagem,
+  pecaId,
   children = 'Falar no WhatsApp',
   variante = 'principal',
   tamanho = 'padrao',
   className,
 }: BotaoWhatsappProps) {
   return (
-    <a
-      href={linkWhatsApp(mensagem)}
-      target="_blank"
-      rel="noopener noreferrer"
+    <LinkWhatsapp
+      mensagem={mensagem}
+      pecaId={pecaId}
       className={cn(
         variante === 'principal' && 'btn-primario',
         variante === 'claro' && 'btn-secundario',
@@ -45,6 +47,6 @@ export default function BotaoWhatsapp({
     >
       <IconeWhatsapp className="size-[1.15em] shrink-0" strokeWidth={1.75} />
       {children}
-    </a>
+    </LinkWhatsapp>
   )
 }

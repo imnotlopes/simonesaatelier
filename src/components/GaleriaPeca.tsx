@@ -1,3 +1,6 @@
+'use client'
+
+import Image from 'next/image'
 import { useState } from 'react'
 
 import { cn } from '../lib/utils'
@@ -17,13 +20,14 @@ export default function GaleriaPeca({ imagens, nome }: GaleriaPecaProps) {
 
   return (
     <div>
-      <div className="overflow-hidden bg-borda-sutil">
-        <img
+      <div className="relative aspect-[3/4] overflow-hidden bg-borda-sutil">
+        <Image
           src={imagens[ativa]}
           alt={nome}
-          fetchPriority="high"
-          decoding="async"
-          className="aspect-[3/4] w-full object-cover"
+          fill
+          priority
+          sizes="(min-width: 1024px) 50vw, 100vw"
+          className="object-cover"
         />
       </div>
 
@@ -37,19 +41,11 @@ export default function GaleriaPeca({ imagens, nome }: GaleriaPecaProps) {
                 aria-label={`Ver imagem ${indice + 1} de ${imagens.length}`}
                 aria-current={indice === ativa}
                 className={cn(
-                  'block w-full overflow-hidden border-2 transition-colors duration-300 ease-suave',
-                  indice === ativa
-                    ? 'border-preto'
-                    : 'border-transparent hover:border-borda',
+                  'relative block aspect-[3/4] w-full overflow-hidden border-2 transition-colors duration-300 ease-suave',
+                  indice === ativa ? 'border-preto' : 'border-transparent hover:border-borda',
                 )}
               >
-                <img
-                  src={imagem}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  className="aspect-[3/4] w-full object-cover"
-                />
+                <Image src={imagem} alt="" fill sizes="(min-width: 1024px) 12vw, 25vw" className="object-cover" />
               </button>
             </li>
           ))}

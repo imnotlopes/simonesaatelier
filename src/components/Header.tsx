@@ -1,16 +1,30 @@
+'use client'
+
 import { Menu, X } from 'lucide-react'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { NavLink, useLocation } from 'react-router-dom'
 
 import { brand, linkInstagram, navegacao } from '../lib/brand'
+import { useConfiguracoes } from '../lib/contato'
 import { cn } from '../lib/utils'
 import { IconeInstagram } from './icones'
 
+/** O item do menu fica cinza na página em que a visitante está. */
+function estaAtivo(href: string, pathname: string): boolean {
+  if (href === '/') return pathname === '/'
+  // A página de uma peça pertence ao catálogo.
+  if (href === '/catalogo') return pathname.startsWith('/catalogo') || pathname.startsWith('/peca/')
+  return pathname.startsWith(href)
+}
+
 export default function Header() {
   const [aberto, setAberto] = useState(false)
-  const { pathname } = useLocation()
+  const pathname = usePathname()
+  const { contato } = useConfiguracoes()
+  const instagram = linkInstagram(contato.instagram)
 
-  // Fecha o menu ao navegar — sem isso ele fica aberto sobre a página nova.
+  // Fecha o menu ao navegar: sem isso ele fica aberto sobre a página nova.
   useEffect(() => setAberto(false), [pathname])
 
   // Trava o scroll do fundo enquanto o painel mobile está aberto.
@@ -28,9 +42,6 @@ export default function Header() {
     return () => window.removeEventListener('keydown', aoTeclar)
   }, [aberto])
 
-  const classeLink = ({ isActive }: { isActive: boolean }) =>
-    cn('link-menu', isActive && 'text-cinza')
-
   return (
     <header className="sticky top-0 z-40 border-b border-borda-sutil bg-off-white/95 backdrop-blur">
       <div className="container-luxo flex h-20 items-center justify-between gap-6 md:h-24">
@@ -46,8 +57,8 @@ export default function Header() {
           encolhe empurra o botão do menu para fora e a página passa a rolar
           de lado. Assim ele cede espaço antes de estourar.
         */}
-        <NavLink
-          to="/"
+        <Link
+          href="/"
           className="group flex min-w-0 items-center gap-3 leading-none sm:gap-4"
           aria-label={`${brand.nome}, ${brand.subtitulo}, página inicial`}
         >
@@ -66,21 +77,26 @@ export default function Header() {
               {brand.subtitulo}
             </span>
           </span>
-        </NavLink>
+        </Link>
 
         {/* Navegação desktop */}
         <nav aria-label="Principal" className="hidden items-center gap-10 md:flex">
           {navegacao.map((item) => (
-            <NavLink key={item.href} to={item.href} end={item.href === '/'} className={classeLink}>
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={estaAtivo(item.href, pathname) ? 'page' : undefined}
+              className={cn('link-menu', estaAtivo(item.href, pathname) && 'text-cinza')}
+            >
               {item.rotulo}
-            </NavLink>
+            </Link>
           ))}
 
           <a
-            href={linkInstagram}
+            href={instagram}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`Instagram do atelier (${brand.instagram})`}
+            aria-label={`Instagram do atelier (${contato.instagram})`}
             className="text-preto transition-colors duration-300 ease-suave hover:text-cinza"
           >
             <IconeInstagram />
@@ -108,24 +124,22 @@ export default function Header() {
       >
         <nav aria-label="Principal (mobile)" className="container-luxo flex flex-col py-2">
           {navegacao.map((item) => (
-            <NavLink
+            <Link
               key={item.href}
-              to={item.href}
-              end={item.href === '/'}
-              className={({ isActive }) =>
-                cn(
-                  'border-b border-borda-sutil py-5 last:border-b-0',
-                  'link-menu',
-                  isActive && 'text-cinza',
-                )
-              }
+              href={item.href}
+              aria-current={estaAtivo(item.href, pathname) ? 'page' : undefined}
+              className={cn(
+                'border-b border-borda-sutil py-5 last:border-b-0',
+                'link-menu',
+                estaAtivo(item.href, pathname) && 'text-cinza',
+              )}
             >
               {item.rotulo}
-            </NavLink>
+            </Link>
           ))}
 
           <a
-            href={linkInstagram}
+            href={instagram}
             target="_blank"
             rel="noopener noreferrer"
             className="link-menu flex items-center gap-3 border-t border-borda-sutil py-5"

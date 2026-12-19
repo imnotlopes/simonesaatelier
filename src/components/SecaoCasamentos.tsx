@@ -1,6 +1,7 @@
-import { Link } from 'react-router-dom'
+import Image from 'next/image'
+import Link from 'next/link'
 
-import { fotosCasamentos } from '../data/casamentos'
+import type { Midia } from '../lib/tipos'
 import { cn } from '../lib/utils'
 import SecaoTitulo from './SecaoTitulo'
 
@@ -10,8 +11,14 @@ import SecaoTitulo from './SecaoTitulo'
  * Grade em mosaico: as fotos em retrato ocupam duas linhas, as quadradas
  * uma só. Assim o bloco respira sem precisar recortar todas no mesmo
  * formato, que é o que costuma decapitar noiva em foto de casamento.
+ *
+ * As fotos vêm do painel ("Imagens do site"). Sem nenhuma ligada, a seção
+ * some.
  */
-export default function SecaoCasamentos() {
+export default function SecaoCasamentos({ fotos }: { fotos: Midia[] }) {
+  const comFoto = fotos.filter((foto): foto is Midia & { arquivo: string } => Boolean(foto.arquivo))
+  if (comFoto.length === 0) return null
+
   return (
     <section className="secao bg-off-white">
       <div className="container-luxo">
@@ -23,25 +30,25 @@ export default function SecaoCasamentos() {
         />
 
         <ul className="mt-14 grid auto-rows-[minmax(0,180px)] grid-cols-2 gap-4 sm:auto-rows-[minmax(0,220px)] lg:grid-cols-4 lg:gap-5">
-          {fotosCasamentos.map((foto) => (
+          {comFoto.map((foto) => (
             <li
-              key={foto.src}
+              key={foto.id}
               className={cn(
                 'group relative overflow-hidden bg-borda-sutil',
                 foto.formato === 'retrato' ? 'row-span-2' : 'row-span-1',
               )}
             >
-              <img
-                src={foto.src}
-                alt={foto.alt}
-                loading="lazy"
-                decoding="async"
-                className="size-full object-cover transition-transform duration-700 ease-suave group-hover:scale-[1.04]"
+              <Image
+                src={foto.arquivo}
+                alt={foto.textoAlt}
+                fill
+                sizes="(min-width: 1024px) 25vw, 50vw"
+                className="object-cover transition-transform duration-700 ease-suave group-hover:scale-[1.04]"
               />
 
-              {foto.casal && (
+              {foto.legenda && (
                 <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-preto/80 to-transparent p-4 pt-10 font-display text-h6 uppercase tracking-luxo text-branco">
-                  {foto.casal}
+                  {foto.legenda}
                 </span>
               )}
             </li>
@@ -52,7 +59,7 @@ export default function SecaoCasamentos() {
           <p className="text-preto/70">
             Noivas vestidas pelo atelier. O seu pode ser o próximo.
           </p>
-          <Link to="/catalogo?categoria=noiva" className="btn-primario">
+          <Link href="/catalogo?categoria=noiva" className="btn-primario">
             Ver vestidos de noiva
           </Link>
         </div>

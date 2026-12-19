@@ -1,3 +1,13 @@
+/**
+ * O CATÁLOGO QUE VEIO COM O SITE.
+ * ===============================
+ *
+ * Enquanto o Supabase não está ligado, é daqui que o site lê as peças e as
+ * categorias (ver lib/dados/local.ts). Depois de ligado, o `npm run seed`
+ * transforma este arquivo na carga inicial do banco, e quem manda passa a
+ * ser o painel: mexer aqui deixa de mudar o site.
+ */
+
 export type CategoriaPeca =
   | 'noiva'
   | 'festa'
@@ -18,9 +28,8 @@ export interface Peca {
   descricao: string
   /**
    * Caminhos servidos a partir de /public, por isso começam com "/".
-   * Strings em /src/assets NÃO funcionam: o Vite só versiona esses arquivos
-   * quando são importados como módulo. Para trocar as fotos, basta substituir
-   * os arquivos em public/pecas/ (ou apontar para uma URL externa).
+   * Com o painel ligado, as fotos novas vão para o Storage do Supabase; estas
+   * continuam valendo para as peças que vieram com o site.
    */
   imagens: string[]
   /** Aparece na vitrine da home. */
@@ -34,6 +43,46 @@ export const rotulosCategoria: Record<CategoriaPeca, string> = {
   debutante: 'Debutante',
   infantil: 'Infantil',
   casual: 'Casual',
+}
+
+/**
+ * Título de cada página de categoria, usado na tag <title>.
+ *
+ * O rótulo do filtro ("Noiva") não serve aqui: quem busca digita "vestido de
+ * noiva", não "noiva". A cidade vem junto porque é busca local, e a frase fica
+ * na frente porque o título completo passa do que o Google exibe e ele corta
+ * o fim, não o começo.
+ */
+export const titulosCategoria: Record<CategoriaPeca, string> = {
+  noiva: 'Vestidos de noiva em Timóteo, MG',
+  festa: 'Vestidos de festa em Timóteo, MG',
+  debutante: 'Vestidos de 15 anos em Timóteo, MG',
+  infantil: 'Roupa infantil sob medida em Timóteo, MG',
+  casual: 'Peças casuais sob medida em Timóteo, MG',
+}
+
+/**
+ * Meta description de cada página de categoria.
+ *
+ * Uma por categoria, e não um texto montado por template, porque o buscador
+ * trata cada uma como página de entrada própria: quem procura "vestido de
+ * noiva em Timóteo" cai em /catalogo?categoria=noiva, não na home. Descrição
+ * repetida entre páginas é desperdício, então cada uma diz algo diferente.
+ *
+ * Entre 120 e 160 caracteres, que é a faixa que o Google costuma exibir
+ * inteira. Todas nomeiam a cidade: é busca local.
+ */
+export const descricoesCategoria: Record<CategoriaPeca, string> = {
+  noiva:
+    'Vestidos de noiva sob medida em Timóteo, MG. Modelagem construída do zero sobre as suas medidas, provas no atelier e acabamento feito à mão.',
+  festa:
+    'Vestidos de festa e madrinha sob medida em Timóteo, MG. Peças únicas, do clássico ao contemporâneo, ajustadas prova a prova até o caimento exato.',
+  debutante:
+    'Vestidos de 15 anos sob medida em Timóteo, MG. Do estilo princesa ao mullet, cada peça é desenhada junto com a debutante e montada só para ela.',
+  infantil:
+    'Roupa infantil sob medida em Timóteo, MG: vestidos de daminha e trajes de pajem, feitos com tecido confortável para a criança usar a festa inteira.',
+  casual:
+    'Peças casuais sob medida em Timóteo, MG. Alfaiataria e conjuntos para o dia a dia, com a mesma modelagem própria dos vestidos de festa.',
 }
 
 /**
@@ -315,38 +364,3 @@ export const pecas: Peca[] = [
     imagens: ['/pecas/maria-lucia-elegante-atemporal-e-minimalista.webp'],
   },
 ]
-
-/** Peças marcadas para a vitrine da home. */
-export const pecasDestaque = pecas.filter((peca) => peca.destaque)
-
-export function buscarPeca(slug: string): Peca | undefined {
-  return pecas.find((peca) => peca.slug === slug)
-}
-
-/** Categorias que de fato têm peça cadastrada, evitando filtro vazio na UI. */
-export const categoriasDisponiveis = (
-  Object.keys(rotulosCategoria) as CategoriaPeca[]
-).filter((categoria) => pecas.some((peca) => peca.categoria === categoria))
-
-export function pecasPorCategoria(categoria: CategoriaPeca): Peca[] {
-  return pecas.filter((peca) => peca.categoria === categoria)
-}
-
-/**
- * Categorias para a vitrine da home, já com capa e contagem.
- *
- * Todas entram. Antes havia uma exceção, "sob-medida", que ficava de fora
- * por não ser um tipo de peça e sim o método da casa, que já tem faixa
- * própria na home. Essa categoria virou "casual", que é peça como as
- * outras, então a exceção deixou de fazer sentido. A faixa sob medida
- * continua na home, falando do método.
- */
-export const categoriasVitrine = categoriasDisponiveis.map((categoria) => {
-  const doGrupo = pecasPorCategoria(categoria)
-  return {
-    categoria,
-    rotulo: rotulosCategoria[categoria],
-    capa: doGrupo[0].imagens[0],
-    quantidade: doGrupo.length,
-  }
-})

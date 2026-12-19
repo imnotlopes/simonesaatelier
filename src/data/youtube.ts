@@ -1,5 +1,6 @@
 /**
- * Vídeos do YouTube exibidos na home.
+ * Vídeos do YouTube exibidos na home, enquanto o painel não está ligado.
+ * Com o painel, os vídeos passam a ser cadastrados em "Imagens do site".
  *
  * COMO ADICIONAR UM VÍDEO
  * -----------------------
@@ -58,34 +59,3 @@ export const videos: VideoYoutube[] = [
     titulo: 'Vestido mãe e filha',
   },
 ]
-
-/**
- * Extrai o identificador do vídeo a partir de qualquer formato de link.
- * Devolve null quando não reconhece — melhor sumir com o card do que
- * renderizar um player quebrado.
- */
-export function idDoVideo(link: string): string | null {
-  const limpo = link.trim()
-  if (!limpo) return null
-
-  // Já é só o identificador (11 caracteres do alfabeto do YouTube).
-  if (/^[\w-]{11}$/.test(limpo)) return limpo
-
-  const padroes = [
-    /youtube\.com\/shorts\/([\w-]{11})/,
-    /youtu\.be\/([\w-]{11})/,
-    /youtube\.com\/watch\?v=([\w-]{11})/,
-    /youtube\.com\/embed\/([\w-]{11})/,
-    /youtube\.com\/live\/([\w-]{11})/,
-  ]
-  for (const padrao of padroes) {
-    const achou = limpo.match(padrao)
-    if (achou) return achou[1]
-  }
-  return null
-}
-
-/** Vídeos com link reconhecido, já com o identificador resolvido. */
-export const videosValidos = videos
-  .map((video) => ({ ...video, id: idDoVideo(video.link) }))
-  .filter((video): video is VideoYoutube & { id: string } => video.id !== null)

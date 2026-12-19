@@ -1,7 +1,7 @@
 import { MapPin, Phone } from 'lucide-react'
 
 import { avaliacoesGoogle, googleNegocio } from '../data/google'
-import { brand } from '../lib/brand'
+import type { Contato } from '../lib/tipos'
 import { Estrelas } from './IconeEstrela'
 import SecaoTitulo from './SecaoTitulo'
 
@@ -11,7 +11,7 @@ import SecaoTitulo from './SecaoTitulo'
 
 /**
  * Avaliações e mapa são exportados separados porque não ficam lado a lado:
- * a FAQ entra entre os dois. Ver a ordem em components/Layout.tsx.
+ * a FAQ entra entre os dois. Ver a ordem em components/EstruturaSite.tsx.
  */
 export default function SecaoAvaliacoes() {
   return (
@@ -55,9 +55,15 @@ export default function SecaoAvaliacoes() {
           `overflow-hidden` local funciona em todo navegador e não interfere
           no sticky do cabeçalho, que está fora daqui.
         */}
+        {/*
+          O `relative` da lista segura os textos só para leitor de tela (a nota
+          das estrelas), que são `absolute`: sem ele, escapam do recorte,
+          esticam a página e, no celular, jogam o botão do WhatsApp para fora
+          da tela.
+        */}
         <div className="mt-14 max-w-full overflow-hidden">
         <ul
-          className="flex snap-x snap-mandatory items-stretch gap-5 overflow-x-auto pb-6
+          className="relative flex snap-x snap-mandatory items-stretch gap-5 overflow-x-auto pb-6
                      [scrollbar-color:rgb(var(--borda-rgb))_transparent] [scrollbar-width:thin]
                      md:gap-6"
           tabIndex={0}
@@ -121,7 +127,7 @@ export default function SecaoAvaliacoes() {
 /* Mapa e informações                                                          */
 /* -------------------------------------------------------------------------- */
 
-export function SecaoMapa() {
+export function SecaoMapa({ contato }: { contato: Contato }) {
   // Monta só com o que estiver preenchido, para nunca sobrar ", MG" solto.
   const local = [googleNegocio.cidade, googleNegocio.estado].filter(Boolean).join(', ')
   const enderecoCompleto = [googleNegocio.endereco, local, googleNegocio.cep]
@@ -175,10 +181,10 @@ export function SecaoMapa() {
                   </dt>
                   <dd className="mt-1 text-sm">
                     <a
-                      href={`tel:+${brand.whatsapp}`}
+                      href={`tel:+${contato.whatsapp}`}
                       className="underline-offset-4 transition-colors duration-300 ease-suave hover:text-cinza hover:underline"
                     >
-                      {brand.whatsappExibicao}
+                      {contato.whatsappExibicao}
                     </a>
                   </dd>
                 </div>

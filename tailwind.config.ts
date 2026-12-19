@@ -2,12 +2,17 @@ import type { Config } from 'tailwindcss'
 
 /**
  * Design System — Atelier Simone Sá
- * Alta-costura / luxo minimalista: preto, off-white e um único acento dourado.
- * Todos os valores abaixo apontam para as CSS variables declaradas em src/index.css,
+ * Alta-costura / luxo minimalista: preto e branco, sem cor de acento.
+ * Todos os valores abaixo apontam para as CSS variables declaradas em src/app/globals.css,
  * que é a fonte única de verdade dos tokens.
  */
 export default {
-  content: ['./index.html', './src/**/*.{ts,tsx}'],
+  content: ['./src/**/*.{ts,tsx}'],
+  /**
+   * O `hover:` só vale onde existe mouse. No celular, o botão tocado ficava
+   * com a cara invertida do hover até o próximo toque em outro lugar.
+   */
+  future: { hoverOnlyWhenSupported: true },
   theme: {
     extend: {
       /**
